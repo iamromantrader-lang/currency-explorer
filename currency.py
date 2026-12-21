@@ -1,6 +1,7 @@
 """Курсы валют из ExchangeRate-API."""
 
 import math
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 import api_client
 import storage
@@ -50,3 +51,34 @@ def _validate_rates(rates, base):
             raise ValueError("Ошибка данных API: некорректный курс валюты.")
     if rates[base] != 1:
         raise ValueError("Ошибка данных API: некорректный курс базовой валюты.")
+
+
+def convert_currency(amount, from_currency, to_currency) -> Decimal:
+    """Конвертировать сумму по курсу исходной валюты с точностью 0,0001."""
+    if isinstance(amount, bool) or not isinstance(amount, (str, int, float, Decimal)):
+        raise ValueError("Укажите корректную сумму.")
+    try:
+        value = Decimal(str(amount).strip())
+    except InvalidOperation as exc:
+        raise ValueError("Укажите корректную сумму.") from exc
+    if not value.is_finite() or value < 0:
+        raise ValueError("Сумма должна быть неотрицательным конечным числом.")
+
+    codes = []
+    for code in (from_currency, to_currency):
+        if not isinstance(code, str):
+            raise ValueError("Укажите трехбуквенный код валюты.")
+        code = code.strip().upper()
+        if len(code) != 3 or not code.isascii() or not code.isalpha():
+            raise ValueError("Укажите трехбуквенный код валюты.")
+        codes.append(code)
+    source, target = codes
+    rates = get_currency_rates(source)
+    if source not in rates:
+        raise ValueError(f"Валюта {source} не найдена.")
+    if target not in rates:
+        raise ValueError(f"Валюта {target} не найдена.")
+    try:
+        return (value * Decimal(str(rates[target]))).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+    except InvalidOperation as exc:
+        raise ValueError("Сумма слишком велика для конвертации.") from exc
