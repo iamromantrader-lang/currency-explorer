@@ -1,0 +1,17 @@
+.venv/
+.python/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+.env.*
+secrets.*
+*.pem
+*.key
+*.tmp
+*.log
+*.swp
+.idea/
+.vscode/
