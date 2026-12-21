@@ -6,13 +6,23 @@
 
 Требуется Python 3.13. Установите зависимости из `requirements.txt` в виртуальное окружение и запустите `main.py`.
 
+Linux:
+
 ```bash
 python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python main.py
 ```
 
-В среде без `ensurepip` можно создать окружение командой `python3.13 -m venv --without-pip .venv` и установить зависимости через `uv pip install --python .venv/bin/python -r requirements.txt`.
+Windows (PowerShell):
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
+```
+
+В среде без `ensurepip` и `pip` можно создать окружение командой `python3.13 -m venv --without-pip .venv` и установить зависимости через `uv pip install --python .venv/bin/python -r requirements.txt`.
 
 ## Меню
 
