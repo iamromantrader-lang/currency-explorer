@@ -3,9 +3,15 @@ from unittest.mock import patch
 import pytest
 
 import currency
+import storage
 
 
 RATES = {"USD": 1, "RUB": 92.4, "EUR": 0.92, "GBP": 0.78, "JPY": 150.2}
+
+
+@pytest.fixture(autouse=True)
+def isolated_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(storage, "CACHE_FILE", tmp_path / "currency_rate.json")
 
 
 def response(**overrides):

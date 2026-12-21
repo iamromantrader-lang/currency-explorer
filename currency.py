@@ -3,6 +3,7 @@
 import math
 
 import api_client
+import storage
 
 
 BASE_URL = "https://open.er-api.com/v6/latest"
@@ -21,11 +22,25 @@ def get_currency_rates(base: str) -> dict[str, int | float]:
     if len(base) != 3 or not base.isascii() or not base.isalpha():
         raise ValueError("Укажите трехбуквенный код валюты.")
 
+    cached = storage.load_rates(base)
+    if cached is not None:
+        try:
+            _validate_rates(cached, base)
+        except ValueError:
+            pass
+        else:
+            return cached
+
     data = api_client.get(f"{BASE_URL}/{base}")
     if not isinstance(data, dict) or data.get("result") != "success" or data.get("base_code") != base:
         raise ValueError("Ошибка данных API: курсы валют недоступны.")
-
     rates = data.get("rates")
+    _validate_rates(rates, base)
+    storage.save_rates(base, rates)
+    return rates
+
+
+def _validate_rates(rates, base):
     if not isinstance(rates, dict) or not rates or any(code not in rates for code in (*DISPLAY_CURRENCIES, base)):
         raise ValueError("Ошибка данных API: отсутствуют курсы валют.")
     for code, rate in rates.items():
@@ -35,4 +50,3 @@ def get_currency_rates(base: str) -> dict[str, int | float]:
             raise ValueError("Ошибка данных API: некорректный курс валюты.")
     if rates[base] != 1:
         raise ValueError("Ошибка данных API: некорректный курс базовой валюты.")
-    return rates
