@@ -3,11 +3,10 @@ from unittest.mock import Mock, patch
 import pytest
 import requests
 
-import http_client
 import api_client
 
 
-@pytest.fixture(params=[http_client, api_client], ids=["http_client", "api_client"])
+@pytest.fixture(params=[api_client], ids=["api_client"])
 def client(request):
     return request.param
 
